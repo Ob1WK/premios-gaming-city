@@ -3,7 +3,8 @@ import { readGala } from "../lib/agenda.mjs";
 
 const cookieName = "gala_admin";
 const sessionSeconds = 12 * 60 * 60;
-const stateKey = "gaming-city:gala-2026:" + (process.env.VERCEL_ENV || "development");
+// A previous numeric step can point to a different award in the new agenda.
+const stateKey = "gaming-city:gala-2026:v2:" + (process.env.VERCEL_ENV || "development");
 let agendaLength;
 
 const writeStep = `

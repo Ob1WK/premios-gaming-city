@@ -41,7 +41,7 @@ function render() {
   const entry = agenda[state.step];
   const following = agenda[state.step + 1];
   showText(phase, entry.phase === "category" ? "POR REVELAR"
-    : entry.phase === "winner" ? "GANADOR EN PANTALLA" : "EN PANTALLA");
+    : ["winner", "direct"].includes(entry.phase) ? "GANADOR EN PANTALLA" : "EN PANTALLA");
   showText(current, entry.title);
   showText(next, entry.phase === "category" ? "Revelar ganador"
     : following?.title === "Cierre" ? "Ir al cierre" : "Avanzar");

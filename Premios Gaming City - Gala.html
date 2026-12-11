@@ -422,6 +422,39 @@ button:focus-visible,select:focus-visible { outline:2px solid var(--cyan); outli
   button,select { padding:7px 8px }
   #jump { max-width:min(90vw,22rem) }
 }
+.nominee-panel { position:absolute; inset:0; }
+.nominee-list {
+  list-style:none;
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:1.12cqw;
+  padding:0;
+  margin:1cqw 0 0;
+}
+.nominee-list li {
+  display:grid;
+  align-content:center;
+  min-height:4.8cqw;
+  padding:.65cqw .85cqw;
+  border-top:1px solid #57839e;
+  background:linear-gradient(120deg,#183149,#0d2034);
+  font-size:1.54cqw;
+  line-height:1.2;
+  font-weight:700;
+}
+.result { position:relative }
+.enter .nominee-panel { animation:rise-in .7s .67s var(--ease-out) both }
+.is-revealed .nominee-panel { visibility:hidden; }
+.revealing .nominee-panel { visibility:visible; animation:nominees-out .83s ease both }
+@keyframes nominees-out {
+  0%,60% { opacity:1 }
+  100% { opacity:0; visibility:hidden }
+}
+.revealing.has-nominees .winner-result .kicker { animation-delay:.96s }
+.revealing.has-nominees .winner-name { animation-delay:1.05s }
+.revealing.has-nominees .award-frame::before { animation-delay:.71s }
+.revealing.has-nominees .trophy-veil { animation-delay:.76s }
+.screen[data-motion="reduced"] .is-revealed .nominee-panel { visibility:hidden }
 </style>
 </head>
 <body>
@@ -446,35 +479,62 @@ button:focus-visible,select:focus-visible { outline:2px solid var(--cyan); outli
 <script id="gala-awards" type="application/json">
 [
   {
-    "title": ["Premio a la", "trayectoria"],
-    "winner": "Pablo Leis",
-    "reason": "Por la dedicación y el aporte sostenido al equipo."
-  },
-  {
-    "title": ["Premio a las", "mejores reseñas"],
+    "title": [
+      "MEJORES RESEÑAS"
+    ],
     "winner": "Uri Elías",
-    "reason": "Por la calidad de sus reseñas y la confianza que generan."
+    "reason": "Por la calidad de sus reseñas y la confianza que generan.",
+    "nominees": [
+      "Dalila",
+      "Franco",
+      "Uri"
+    ]
   },
   {
-    "title": ["Premio al", "más tecnófilo"],
-    "winner": "Marcos",
-    "reason": "Por estar siempre al día y compartir lo que sabe con el equipo."
-  },
-  {
-    "title": ["Premio a la mayor", "presencia en redes"],
+    "title": [
+      "MAYOR PRESENCIA EN REDES"
+    ],
     "winner": "Sucursal Mendoza",
     "label": "GANADORA",
     "reason": "Por llevar Gaming City a más personas y hacer crecer la comunidad."
   },
   {
-    "title": ["Premio al", "mejor compañero"],
-    "winner": "Salvador",
-    "reason": "Por estar siempre para el equipo."
+    "title": [
+      "MÁS TECNÓFILO"
+    ],
+    "winner": "Marcos",
+    "reason": "Por estar siempre al día y compartir lo que sabe con el equipo.",
+    "nominees": [
+      "Marcos",
+      "Salvador",
+      "Gabriel K."
+    ]
   },
   {
-    "title": ["Premio al esfuerzo", "y la superación"],
+    "title": [
+      "ESFUERZO Y SUPERACIÓN"
+    ],
     "winner": "Jona",
     "reason": "Por la constancia y las ganas de superarse cada día."
+  },
+  {
+    "title": [
+      "TRAYECTORIA"
+    ],
+    "winner": "Pablo Leis",
+    "reason": "Por la dedicación y el aporte sostenido al equipo."
+  },
+  {
+    "title": [
+      "MEJOR COMPAÑERO"
+    ],
+    "winner": "Salvador",
+    "reason": "Por estar siempre para el equipo.",
+    "nominees": [
+      "Maty Yegros",
+      "Rodrigo Villalba",
+      "Salvador"
+    ]
   }
 ]
 </script>
@@ -497,7 +557,11 @@ const remoteStatus = document.querySelector("#remote-status");
 const localLink = document.querySelector("#local-link");
 const svgNS = "http://www.w3.org/2000/svg";
 const firstAwardStep = 2;
-const closingStep = firstAwardStep + awards.length * 2;
+const awardSteps = awards.flatMap((award, index) => [
+  ...(award.nominees?.length ? [{ award, index, revealed: false }] : []),
+  { award, index, revealed: true },
+]);
+const closingStep = firstAwardStep + awardSteps.length;
 let step = 0;
 let activeScene;
 let leavingScene;
@@ -568,10 +632,21 @@ function awardScene(scene, award) {
     node("span", "frame-corner"), node("span", "frame-corner"),
   );
 
+  const result = node("div", "result");
+  if (award.nominees?.length) {
+    scene.classList.add("has-nominees");
+    const panel = node("div", "nominee-panel");
+    const names = node("ul", "nominee-list");
+    award.nominees.forEach(name => names.append(node("li", "", name)));
+    panel.append(node("p", "kicker", "NOMINADOS"), names);
+    result.append(panel);
+  }
+  result.append(node("div", "winner-result"));
+
   const copy = node("div", "award-copy");
   copy.append(
     heading("h2", award.title), node("p", "reason", award.reason),
-    node("div", "reveal-line"), node("div", "result"),
+    node("div", "reveal-line"), result,
   );
   scene.append(curves(), frame, copy, node("p", "edition", "2026"));
 }
@@ -579,7 +654,8 @@ function awardScene(scene, award) {
 function revealAward(scene, award, revealed, animate) {
   scene.classList.toggle("is-revealed", revealed);
   scene.classList.toggle("revealing", animate);
-  const result = scene.querySelector(".result");
+  scene.querySelector(".nominee-panel")?.setAttribute("aria-hidden", String(revealed));
+  const result = scene.querySelector(".winner-result");
   result.replaceChildren();
   if (revealed) {
     const nameClass = award.winner.length > 16 ? "winner-name long" : "winner-name";
@@ -592,7 +668,7 @@ function showScene(view, award, revealed) {
   if (view === "cover" || view === "closing") hero(scene, view === "closing");
   if (view === "award-scene") {
     awardScene(scene, award);
-    revealAward(scene, award, revealed, false);
+    revealAward(scene, award, revealed, revealed && !award.nominees?.length && screen.dataset.motion !== "reduced");
   }
   if (view !== "blank") scene.append(picture(logo, "signature", "Gaming City Computación"));
 
@@ -628,12 +704,12 @@ function go(target) {
   step = Math.max(0, Math.min(target, closingStep));
   if (activeScene && step === previous) return;
 
-  const index = Math.floor((step - firstAwardStep) / 2);
-  const award = awards[index];
-  const isAward = Boolean(award);
-  const revealed = isAward && (step - firstAwardStep) % 2 === 1;
-  const categoryStep = firstAwardStep + index * 2;
-  if (isAward && activeScene && (previous === categoryStep || previous === categoryStep + 1)) {
+  const entry = awardSteps[step - firstAwardStep];
+  const previousEntry = awardSteps[previous - firstAwardStep];
+  const { award, index, revealed } = entry || {};
+  const isAward = Boolean(entry);
+  const categoryStep = isAward && revealed && award.nominees?.length ? step - 1 : step;
+  if (isAward && activeScene && previousEntry?.award === award) {
     revealAward(activeScene, award, revealed, revealed && screen.dataset.motion !== "reduced");
   } else {
     const view = isAward ? "award-scene" : (["blank", "cover"][step] ?? "closing");
@@ -671,8 +747,10 @@ function setMotion(reduced) {
   }
 }
 
-awards.forEach(({ title }, index) => {
-  jump.add(new Option(title.join(" ") + " 2026", firstAwardStep + index * 2));
+awardSteps.forEach(({ award, revealed }, index) => {
+  if (!revealed || !award.nominees?.length) {
+    jump.add(new Option(award.title.join(" "), firstAwardStep + index));
+  }
 });
 jump.add(new Option("Cierre", closingStep));
 next.addEventListener("click", () => go(step + 1));
