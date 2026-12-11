@@ -558,7 +558,7 @@ const localLink = document.querySelector("#local-link");
 const svgNS = "http://www.w3.org/2000/svg";
 const firstAwardStep = 2;
 const awardSteps = awards.flatMap((award, index) => [
-  ...(award.nominees?.length ? [{ award, index, revealed: false }] : []),
+  { award, index, revealed: false },
   { award, index, revealed: true },
 ]);
 const closingStep = firstAwardStep + awardSteps.length;
@@ -668,7 +668,7 @@ function showScene(view, award, revealed) {
   if (view === "cover" || view === "closing") hero(scene, view === "closing");
   if (view === "award-scene") {
     awardScene(scene, award);
-    revealAward(scene, award, revealed, revealed && !award.nominees?.length && screen.dataset.motion !== "reduced");
+    revealAward(scene, award, revealed, false);
   }
   if (view !== "blank") scene.append(picture(logo, "signature", "Gaming City Computación"));
 
@@ -708,7 +708,7 @@ function go(target) {
   const previousEntry = awardSteps[previous - firstAwardStep];
   const { award, index, revealed } = entry || {};
   const isAward = Boolean(entry);
-  const categoryStep = isAward && revealed && award.nominees?.length ? step - 1 : step;
+  const categoryStep = revealed ? step - 1 : step;
   if (isAward && activeScene && previousEntry?.award === award) {
     revealAward(activeScene, award, revealed, revealed && screen.dataset.motion !== "reduced");
   } else {
@@ -748,7 +748,7 @@ function setMotion(reduced) {
 }
 
 awardSteps.forEach(({ award, revealed }, index) => {
-  if (!revealed || !award.nominees?.length) {
+  if (!revealed) {
     jump.add(new Option(award.title.join(" "), firstAwardStep + index));
   }
 });
