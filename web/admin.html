@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#091425">
+  <meta name="robots" content="noindex">
+  <title>Control de gala · Gaming City</title>
+  <link rel="stylesheet" href="/admin.css">
+  <script src="/admin.js" defer></script>
+</head>
+<body>
+  <main>
+    <header class="header">
+      <p class="edition">GAMING CITY · GALA 2026</p>
+      <h1>Control de gala</h1>
+    </header>
+    <p id="connection" class="connection" role="status">Conectando…</p>
+
+    <form id="login" class="card" hidden>
+      <label for="password">Contraseña de la gala</label>
+      <input id="password" name="password" type="password" required maxlength="512" autocomplete="current-password">
+      <button class="primary" type="submit">Ingresar</button>
+    </form>
+
+    <section id="controls" hidden aria-label="Controles de la presentación">
+      <div class="card">
+        <div class="current" aria-live="polite">
+          <p id="phase" class="edition"></p>
+          <h2 id="current"></h2>
+        </div>
+        <div class="actions">
+          <button id="back" type="button">Anterior</button>
+          <button id="next" class="primary" type="button">Avanzar</button>
+        </div>
+        <label for="jump" class="sr-only">Ir a una placa</label>
+        <select id="jump"><option value="">Ir a una placa…</option></select>
+      </div>
+      <div class="footer">
+        <a href="/" target="_blank" rel="noopener">Abrir proyección ↗</a>
+        <button id="logout" class="link" type="button">Cerrar sesión</button>
+      </div>
+    </section>
+
+    <p id="feedback" role="status" class="feedback" hidden></p>
+    <button id="retry" class="link" type="button" hidden>Reintentar conexión</button>
+  </main>
+</body>
+</html>
